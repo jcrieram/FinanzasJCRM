@@ -270,6 +270,16 @@
         .preview-doc .firma { margin-top: 20px; border-top: 2px solid var(--primary); padding-top: 10px; }
         .preview-doc ul.meds { list-style: none; margin: 0; padding: 0; }
         .preview-doc ul.meds li { padding: 5px 0; border-bottom: 1px dotted #D5DCE8; }
+        /* El informe urológico es un documento de LECTURA (no una orden de una
+           sola hoja): más aire, letra mayor y márgenes más amplios para que se
+           lea cómodo. Si es largo, fluye a una 2ª hoja en vez de encogerse. */
+        .preview-doc.doc-informe { font-size: 14.5px; line-height: 1.7; padding: 40px 56px; }
+        .preview-doc.doc-informe h2 { font-size: 20px; margin: 14px 0 20px; }
+        .preview-doc.doc-informe h3 { font-size: 15px; margin-top: 22px; margin-bottom: 9px; }
+        .preview-doc.doc-informe p { margin: 10px 0; }
+        .preview-doc.doc-informe table.patient td,
+        .preview-doc.doc-informe table.studies td { padding: 6px 12px; line-height: 1.5; }
+        .preview-doc.doc-informe ol { margin-left: 26px; line-height: 1.7; }
 
         .loading { display: none; align-items: center; gap: 10px; padding: 18px; color: var(--text-muted); }
         .loading.show { display: flex; }
@@ -432,6 +442,12 @@
             .preview-doc h2 { margin: 6px 0 10px; }
             .preview-doc h3 { margin-top: 10px; }
             .preview-doc .firma { margin-top: 16px; }
+            /* El informe conserva letra legible y márgenes laterales más amplios
+               al imprimir (no se encoge a una sola hoja). */
+            .preview-doc.doc-informe { font-size: 13px !important; line-height: 1.6 !important; padding: 0 7mm !important; }
+            .preview-doc.doc-informe h2 { font-size: 16px !important; }
+            .preview-doc.doc-informe h3 { font-size: 13px !important; margin-top: 14px; }
+            .preview-doc.doc-informe p { margin: 8px 0; }
             /* El panel-body no debe aportar relleno en impresión (sumaba alto y
                empujaba una 2ª hoja en blanco). */
             .panel-body { padding: 0 !important; }
@@ -1454,7 +1470,11 @@
                 }
             }
             const pageUsable = 940; // alto útil de una carta (margen 12mm) en px, con holgura
-            const scale = Math.min(1, pageUsable / (maxSeg || 1));
+            let scale = Math.min(1, pageUsable / (maxSeg || 1));
+            // El informe es un documento de lectura: no lo encogemos (quedaría
+            // diminuto). Se imprime a tamaño real y, si es largo, fluye a una
+            // 2ª hoja con letra legible.
+            if (lastPayload && lastPayload.doc_type === 'informe') scale = 1;
             doc.style.zoom = String(scale);
         }
         function unfitPreviewAfterPrint() {
@@ -1672,6 +1692,7 @@
 
         function showPreview() {
             exitEditMode();
+            document.getElementById('previewDoc').classList.remove('doc-informe');
             document.getElementById('previewPanel').classList.add('show');
         }
 
@@ -1706,6 +1727,7 @@
         });
 
         function renderInformePreview(paciente, clinica, data) {
+            document.getElementById('previewDoc').classList.add('doc-informe');
             const fecha = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' });
             const studiesRows = (data.estudios || []).map(e => `<tr><td>${escapeHtml(e.examen)}</td><td>${escapeHtml(e.resultado)}</td></tr>`).join('');
             const dxList = (data.diagnosticos || []).map(d => `<li>${escapeHtml(d)}</li>`).join('');
@@ -2633,6 +2655,7 @@
             const pac = pl.paciente || {};
             const clin = pl.clinica || '';
             const data = pl.data || {};
+            document.getElementById('previewDoc').classList.remove('doc-informe');
             switch (pl.doc_type) {
                 case 'informe':        renderInformePreview(pac, clin, data); break;
                 case 'cirugia':        renderCirugiaPreview(pac, clin, pl.clinica_destino || '', data, pl.coordinador || null); break;
