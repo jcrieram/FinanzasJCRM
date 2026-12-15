@@ -273,13 +273,17 @@
         /* El informe urológico es un documento de LECTURA (no una orden de una
            sola hoja): más aire, letra mayor y márgenes más amplios para que se
            lea cómodo. Si es largo, fluye a una 2ª hoja en vez de encogerse. */
-        .preview-doc.doc-informe { font-size: 14.5px; line-height: 1.7; padding: 40px 56px; }
-        .preview-doc.doc-informe h2 { font-size: 20px; margin: 14px 0 20px; }
-        .preview-doc.doc-informe h3 { font-size: 15px; margin-top: 22px; margin-bottom: 9px; }
-        .preview-doc.doc-informe p { margin: 10px 0; }
-        .preview-doc.doc-informe table.patient td,
-        .preview-doc.doc-informe table.studies td { padding: 6px 12px; line-height: 1.5; }
-        .preview-doc.doc-informe ol { margin-left: 26px; line-height: 1.7; }
+        .preview-doc.doc-informe { font-size: 13.5px; line-height: 1.55; padding: 34px 48px; }
+        .preview-doc.doc-informe h2 { font-size: 19px; margin: 10px 0 14px; }
+        .preview-doc.doc-informe h3 { font-size: 14px; margin-top: 15px; margin-bottom: 6px; }
+        .preview-doc.doc-informe p { margin: 7px 0; }
+        .preview-doc.doc-informe ol { margin: 4px 0 4px 24px; line-height: 1.5; }
+        /* Datos del paciente y estudios en LÍNEAS (no en cuadros) para
+           aprovechar la hoja y priorizar una sola página. */
+        .preview-doc .pt-info > div { padding: 2px 0; }
+        .preview-doc .pt-info .pt-id { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; }
+        .preview-doc .studies-lines > div { padding: 2px 0; border-bottom: 1px dotted #D5DCE8; }
+        .preview-doc .studies-lines > div:last-child { border-bottom: none; }
 
         .loading { display: none; align-items: center; gap: 10px; padding: 18px; color: var(--text-muted); }
         .loading.show { display: flex; }
@@ -442,12 +446,12 @@
             .preview-doc h2 { margin: 6px 0 10px; }
             .preview-doc h3 { margin-top: 10px; }
             .preview-doc .firma { margin-top: 16px; }
-            /* El informe conserva letra legible y márgenes laterales más amplios
-               al imprimir (no se encoge a una sola hoja). */
-            .preview-doc.doc-informe { font-size: 13px !important; line-height: 1.6 !important; padding: 0 7mm !important; }
-            .preview-doc.doc-informe h2 { font-size: 16px !important; }
-            .preview-doc.doc-informe h3 { font-size: 13px !important; margin-top: 14px; }
-            .preview-doc.doc-informe p { margin: 8px 0; }
+            /* El informe usa letra consistente con la medición de impresión,
+               para que el auto-ajuste a una hoja calcule bien el escalado. */
+            .preview-doc.doc-informe { font-size: 12px !important; line-height: 1.5 !important; }
+            .preview-doc.doc-informe h2 { font-size: 15px !important; }
+            .preview-doc.doc-informe h3 { font-size: 12.5px !important; margin-top: 11px; }
+            .preview-doc.doc-informe p { margin: 6px 0; }
             /* El panel-body no debe aportar relleno en impresión (sumaba alto y
                empujaba una 2ª hoja en blanco). */
             .panel-body { padding: 0 !important; }
@@ -1471,10 +1475,10 @@
             }
             const pageUsable = 940; // alto útil de una carta (margen 12mm) en px, con holgura
             let scale = Math.min(1, pageUsable / (maxSeg || 1));
-            // El informe es un documento de lectura: no lo encogemos (quedaría
-            // diminuto). Se imprime a tamaño real y, si es largo, fluye a una
-            // 2ª hoja con letra legible.
-            if (lastPayload && lastPayload.doc_type === 'informe') scale = 1;
+            // El informe prioriza caber en UNA hoja (comodidad del paciente),
+            // pero con un piso de legibilidad: se reduce hasta 0.78 como máximo;
+            // si aun así no cabe, fluye a una 2ª hoja en vez de quedar diminuto.
+            if (lastPayload && lastPayload.doc_type === 'informe') scale = Math.max(0.78, scale);
             doc.style.zoom = String(scale);
         }
         function unfitPreviewAfterPrint() {
@@ -1729,7 +1733,10 @@
         function renderInformePreview(paciente, clinica, data) {
             document.getElementById('previewDoc').classList.add('doc-informe');
             const fecha = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' });
-            const studiesRows = (data.estudios || []).map(e => `<tr><td>${escapeHtml(e.examen)}</td><td>${escapeHtml(e.resultado)}</td></tr>`).join('');
+            const edad = (paciente.edad && String(paciente.edad).trim()) ? `${escapeHtml(paciente.edad)} años` : '—';
+            const campo = (v) => (v && String(v).trim()) ? escapeHtml(v) : '—';
+            const studiesLines = (data.estudios || [])
+                .map(e => `<div><strong>${escapeHtml(e.examen)}:</strong> ${escapeHtml(e.resultado)}</div>`).join('');
             const dxList = (data.diagnosticos || []).map(d => `<li>${escapeHtml(d)}</li>`).join('');
             document.getElementById('previewDoc').innerHTML = `
                 ${letterheadBlock()}<div class="right">${escapeHtml(fecha)}</div>
@@ -1737,19 +1744,20 @@
                 <div class="right">Presente</div>
                 <h2>INFORME UROLÓGICO</h2>
                 <h3>Datos del paciente</h3>
-                <table class="patient">
-                    <tr><td>Nombre del paciente</td><td>${escapeHtml(paciente.nombre)}</td></tr>
-                    <tr><td>RUT</td><td>${escapeHtml(paciente.rut)}</td></tr>
-                    <tr><td>Edad</td><td>${escapeHtml(paciente.edad || '—')}</td></tr>
-                    <tr><td>Antecedentes relevantes</td><td>${escapeHtml(data.paciente?.antecedentes || '—')}</td></tr>
-                    <tr><td>Alergias a fármacos</td><td>${escapeHtml(data.paciente?.alergias || '—')}</td></tr>
-                    <tr><td>Antecedente quirúrgico</td><td>${escapeHtml(data.paciente?.quirurgicos || '—')}</td></tr>
-                    <tr><td>Tabaquismo</td><td>${escapeHtml(data.paciente?.tabaquismo || '—')}</td></tr>
-                </table>
+                <div class="pt-info">
+                    <div class="pt-id">
+                        <span><strong>Nombre:</strong> ${escapeHtml(paciente.nombre)}</span>
+                        <span><strong>RUT:</strong> ${escapeHtml(paciente.rut || '—')}</span>
+                        <span><strong>Edad:</strong> ${edad}</span>
+                    </div>
+                    <div><strong>Antecedentes mórbidos:</strong> ${campo(data.paciente?.antecedentes)}</div>
+                    <div><strong>Antecedente quirúrgico:</strong> ${campo(data.paciente?.quirurgicos)}</div>
+                    <div><strong>Alergias a fármacos:</strong> ${campo(data.paciente?.alergias)} &nbsp;·&nbsp; <strong>Tabaquismo:</strong> ${campo(data.paciente?.tabaquismo)}</div>
+                </div>
                 <h3>Motivo de consulta y resumen clínico</h3>
                 <p style="text-align:justify">${escapeHtml(data.motivo_resumen || '')}</p>
                 ${(data.estudios || []).length ? `<h3>Estudios complementarios realizados</h3>
-                <table class="studies"><thead><tr><th>Examen</th><th>Resultado / Hallazgo</th></tr></thead><tbody>${studiesRows}</tbody></table>` : ''}
+                <div class="studies-lines">${studiesLines}</div>` : ''}
                 ${(data.diagnosticos || []).length ? `<h3>Impresión diagnóstica</h3><ol>${dxList}</ol>` : ''}
                 ${(data.procedimiento || data.justificacion || data.consideraciones) ? `<h3>Indicación y conducta propuesta</h3>
                 ${data.procedimiento ? `<p style="text-align:justify"><strong>${escapeHtml(data.procedimiento)}</strong></p>` : ''}

@@ -48,10 +48,10 @@ Recibes un texto libre con información clínica del caso y devuelves SOLO un JS
 
 {
   "paciente": {
-    "antecedentes": "string — antecedentes médicos relevantes (HTA, DM2, etc.) separados por coma. '—' si no se mencionan.",
-    "alergias": "string — alergias a medicamentos. '—' si no se mencionan o niega.",
-    "quirurgicos": "string — antecedentes quirúrgicos. '—' si no se mencionan o niega.",
-    "tabaquismo": "string — estado de tabaquismo (ej. '20 cig/día por 30 años', 'no fumador', 'ex tabaquista'). '—' si no se mencionan."
+    "antecedentes": "string — antecedentes médicos relevantes (HTA, DM2, etc.) separados por coma. Si el médico indica que el paciente NIEGA o NO tiene antecedentes, escríbelo como negativo pertinente (ej. 'Sin antecedentes mórbidos de relevancia'). '—' SOLO si no se menciona en absoluto.",
+    "alergias": "string — alergias a medicamentos. Si el médico indica que las niega, escribe el negativo pertinente (ej. 'Niega alergias a medicamentos'). '—' SOLO si no se menciona en absoluto.",
+    "quirurgicos": "string — antecedentes quirúrgicos. Si el médico indica que los niega, escribe el negativo pertinente (ej. 'Sin antecedentes quirúrgicos'). '—' SOLO si no se menciona en absoluto.",
+    "tabaquismo": "string — estado de tabaquismo (ej. '20 cig/día por 30 años', 'ex tabaquista'). Si el médico indica que no fuma o lo niega, escribe 'No fumador'. '—' SOLO si no se menciona en absoluto."
   },
   "motivo_resumen": "string — un párrafo único en prosa médica formal con el motivo de consulta y resumen clínico del caso. Conserva todos los detalles importantes (síntomas, tiempo de evolución, características). Estilo profesional, sin lenguaje narrativo.",
   "estudios": [
@@ -68,7 +68,8 @@ Recibes un texto libre con información clínica del caso y devuelves SOLO un JS
 
 REGLAS:
 1. Devuelve EXCLUSIVAMENTE el JSON, sin envolverlo en triple-backtick ni otros marcadores. La respuesta debe poder pasarse directamente a JSON.parse().
-2. NO inventes datos clínicos. Si el médico no mencionó algo, usa "—" o string vacío.
+2. NO inventes datos clínicos. Si el médico no mencionó algo EN ABSOLUTO, usa "—" o string vacío.
+2b. NEGATIVO PERTINENTE: si el médico menciona explícitamente que el paciente NIEGA o NO tiene algo (alergias, cirugías, antecedentes, tabaquismo), NO uses "—": redáctalo como negativo pertinente (ej. "Niega alergias a medicamentos", "Sin antecedentes quirúrgicos", "No fumador"). Reserva "—" únicamente para los datos que el médico no mencionó.
 3. NO inventes valores numéricos en estudios. Solo incluye los que el médico dictó.
 4. Si el texto del médico habla de un procedimiento sin justificación, deja "justificacion" en "". No fabriques justificaciones.
 5. Conserva las cifras y unidades exactas (PSA 4.2 ng/mL, próstata 60 cc, Qmax 11 mL/s, etc.).
