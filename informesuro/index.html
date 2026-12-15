@@ -448,10 +448,13 @@
             .preview-doc .firma { margin-top: 16px; }
             /* El informe usa letra consistente con la medición de impresión,
                para que el auto-ajuste a una hoja calcule bien el escalado. */
-            .preview-doc.doc-informe { font-size: 12px !important; line-height: 1.5 !important; }
-            .preview-doc.doc-informe h2 { font-size: 15px !important; }
-            .preview-doc.doc-informe h3 { font-size: 12.5px !important; margin-top: 11px; }
-            .preview-doc.doc-informe p { margin: 6px 0; }
+            .preview-doc.doc-informe { font-size: 12px !important; line-height: 1.42 !important; padding: 0 11mm !important; }
+            .preview-doc.doc-informe h2 { font-size: 15px !important; margin: 4px 0 8px; }
+            .preview-doc.doc-informe h3 { font-size: 12.5px !important; margin-top: 9px; margin-bottom: 4px; }
+            .preview-doc.doc-informe p { margin: 5px 0; }
+            .preview-doc.doc-informe ol { margin: 3px 0 3px 22px; }
+            .preview-doc.doc-informe .pt-info > div { padding: 1px 0; }
+            .preview-doc.doc-informe .studies-lines > div { padding: 1px 0; }
             /* El panel-body no debe aportar relleno en impresión (sumaba alto y
                empujaba una 2ª hoja en blanco). */
             .panel-body { padding: 0 !important; }
@@ -477,6 +480,15 @@
         .preview-doc.measuring-print h2 { margin: 6px 0 10px !important; }
         .preview-doc.measuring-print h3 { margin-top: 10px !important; }
         .preview-doc.measuring-print .firma { margin-top: 16px !important; }
+        /* La medición del informe debe reflejar su layout de impresión
+           (padding lateral y espaciado compacto) para calcular bien la escala. */
+        .preview-doc.doc-informe.measuring-print { padding: 0 11mm !important; line-height: 1.42 !important; }
+        .preview-doc.doc-informe.measuring-print h2 { margin: 4px 0 8px !important; }
+        .preview-doc.doc-informe.measuring-print h3 { margin-top: 9px !important; margin-bottom: 4px !important; }
+        .preview-doc.doc-informe.measuring-print p { margin: 5px 0 !important; }
+        .preview-doc.doc-informe.measuring-print ol { margin: 3px 0 3px 22px !important; }
+        .preview-doc.doc-informe.measuring-print .pt-info > div { padding: 1px 0 !important; }
+        .preview-doc.doc-informe.measuring-print .studies-lines > div { padding: 1px 0 !important; }
         .page-break {
             border-top: 2px dashed #ccc; margin: 32px 0; text-align: center;
             color: #999; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
